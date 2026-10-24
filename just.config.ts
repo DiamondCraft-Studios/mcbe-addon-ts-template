@@ -192,7 +192,7 @@ function mcworldTask(options: McworldTaskParameters) {
 		const worldDir = options.isTestWorld ? TEST_WORLD_SRC_DIR : WORLD_TEMPLATE_SRC_DIR;
 
 		if (!fs.existsSync(worldDir)) {
-			console.error(`World template not found. Please create a directory '${worldDir}' in the project.`);
+			throw new Error(`World template not found. Please create a directory '${worldDir}' in the project.`);
 		}
 		if (fs.readdirSync(worldDir).length === 0) {
 			console.warn(`World template directory '${worldDir}' is empty!`);
@@ -255,7 +255,7 @@ function mpBundleTask(options: ZipTaskParameters) {
 		const worldTemplateSrcDir = WORLD_TEMPLATE_SRC_DIR;
 
 		if (!fs.existsSync(worldTemplateSrcDir)) {
-			console.error(
+			throw new Error(
 				`World template not found. Please create a directory '${worldTemplateSrcDir}' in the project.`
 			);
 		}
@@ -378,10 +378,7 @@ function localDeployWorldTask(options: LocalDeployWorldParameters) {
 		const worldDir = path.resolve(__dirname, options.isTestWorld ? TEST_WORLD_SRC_DIR : WORLD_TEMPLATE_SRC_DIR);
 
 		if (!fs.existsSync(worldDir)) {
-			console.error("World folder not found");
-		}
-		if (!fs.existsSync(worldDir)) {
-			console.error(`World template not found. Please create a directory '${worldDir}' in the project.`);
+			throw new Error(`World template not found. Please create a directory '${worldDir}' in the project.`);
 		}
 		if (fs.readdirSync(worldDir).length === 0) {
 			console.warn(`World template directory '${worldDir}' is empty!`);
