@@ -19,7 +19,6 @@
 		"outDir": "lib",
 		"rootDir": ".",
 		"baseUrl": "behavior_packs/",
-		"listFiles": true,
 		"noEmitHelpers": true,
 		"skipLibCheck": true
 	},
