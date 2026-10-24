@@ -1,108 +1,76 @@
+import { JsonFile, findFile, formatVersionLike, parseVersion, readVersion } from "./version-utils";
+
 import fg from "fast-glob";
-import fs from "fs";
-import { parse } from "jsonc-parser";
 
 /**
  * Updates the add-on version in the manifest.json files.
  */
 export function bumpAddOnVersion(version: string | undefined) {
-	const bpManifest = fg.sync("behavior_packs/*/manifest.json");
-	const rpManifest = fg.sync("resource_packs/*/manifest.json");
+	const bp = new JsonFile(findFile("behavior_packs/*/manifest.json"));
+	const rp = new JsonFile(findFile("resource_packs/*/manifest.json"));
 
-	const worldBp = fg.sync("world/world_behavior_packs.json");
-	const worldRp = fg.sync("world/world_resource_packs.json");
+	const nextVer = version ? parseVersion(version) : readVersion(bp.data.header.version);
+	if (!version) nextVer[2]++;
 
-	const worldTestBp = fg.sync("world-test/world_behavior_packs.json");
-	const worldTestRp = fg.sync("world-test/world_resource_packs.json");
+	const bpGuid: string = bp.data.header.uuid;
+	const rpGuid: string = rp.data.header.uuid;
 
-	const bpManifestJson = parse(fs.readFileSync(bpManifest[0], "utf-8"));
-	const rpManifestJson = parse(fs.readFileSync(rpManifest[0], "utf-8"));
-
-	const currVer = (bpManifestJson.header.version as string).split(".").map((v) => parseInt(v));
-
-	let nextVer = [...currVer];
-	nextVer[2]++;
-
-	if (version) {
-		const versionArray = version.split(".").map((v) => parseInt(v));
-		nextVer = versionArray;
-	}
-
-	bpManifestJson.header.version = nextVer.join(".");
-	const bpGuid = bpManifestJson.header.uuid;
-
-	rpManifestJson.header.version = nextVer.join(".");
-	const rpGuid = rpManifestJson.header.uuid;
+	// Update headers
+	bp.set(["header", "version"], formatVersionLike(bp.data.header.version, nextVer));
+	rp.set(["header", "version"], formatVersionLike(rp.data.header.version, nextVer));
 	console.info(`\tUpdated headers...`);
 
 	// Update modules
-	bpManifestJson.modules.forEach((m: any) => {
+	bp.data.modules.forEach((m: any, i: number) => {
 		if (m.type === "data" || m.type === "script") {
-			m.version = nextVer.join(".");
+			bp.set(["modules", i, "version"], formatVersionLike(m.version, nextVer));
 		}
 	});
-	rpManifestJson.modules.forEach((m: any) => {
+	rp.data.modules.forEach((m: any, i: number) => {
 		if (m.type === "resources") {
-			m.version = nextVer.join(".");
+			rp.set(["modules", i, "version"], formatVersionLike(m.version, nextVer));
 		}
 	});
 	console.info(`\tUpdated modules...`);
 
 	// Update dependencies
-	bpManifestJson.dependencies.forEach((d: any) => {
+	bp.data.dependencies?.forEach((d: any, i: number) => {
 		if (d.uuid === rpGuid) {
-			d.version = nextVer.join(".");
+			bp.set(["dependencies", i, "version"], formatVersionLike(d.version, nextVer));
 		}
 	});
-	// rpManifestJson.dependencies.forEach((d: any) => {
-	// 	if (d.uuid === bpGuid) {
-	// 		d.version = nextVer.join(".");
-	// 	}
-	// });
 	console.info(`\tUpdated dependencies...`);
 
 	// Update world packs
-	if (worldBp.length !== 0) {
-		const worldBpJson = parse(fs.readFileSync(worldBp[0], "utf-8")) as Array<any>;
-		const bpVersionArray = worldBpJson.find((p) => p.pack_id === bpGuid).version as number[];
-		bpVersionArray[0] = nextVer[0];
-		bpVersionArray[1] = nextVer[1];
-		bpVersionArray[2] = nextVer[2];
-		fs.writeFileSync(worldBp[0], JSON.stringify(worldBpJson, null, "\t"));
-	}
+	const worldPacks: [string, string][] = [
+		["world/world_behavior_packs.json", bpGuid],
+		["world/world_resource_packs.json", rpGuid],
+		["world-test/world_behavior_packs.json", bpGuid],
+		["world-test/world_resource_packs.json", rpGuid],
+	];
 
-	if (worldTestBp.length !== 0) {
-		const worldTestBpJson = parse(fs.readFileSync(worldTestBp[0], "utf-8")) as Array<any>;
-		const testBpVersionArray = worldTestBpJson.find((p) => p.pack_id === bpGuid).version as number[];
-		testBpVersionArray[0] = nextVer[0];
-		testBpVersionArray[1] = nextVer[1];
-		testBpVersionArray[2] = nextVer[2];
-		fs.writeFileSync(worldTestBp[0], JSON.stringify(worldTestBpJson, null, "\t"));
-	}
+	const worldFiles: JsonFile[] = [];
 
-	if (worldTestRp.length !== 0) {
-		const worldTestRpJson = parse(fs.readFileSync(worldTestRp[0], "utf-8")) as Array<any>;
-		const testRpVersionArray = worldTestRpJson.find((p) => p.pack_id === rpGuid).version as number[];
-		testRpVersionArray[0] = nextVer[0];
-		testRpVersionArray[1] = nextVer[1];
-		testRpVersionArray[2] = nextVer[2];
-		fs.writeFileSync(worldTestRp[0], JSON.stringify(worldTestRpJson, null, "\t"));
-	}
+	for (const [glob, guid] of worldPacks) {
+		for (const file of fg.sync(glob)) {
+			const worldFile = new JsonFile(file);
+			const index = (worldFile.data as any[]).findIndex((p) => p.pack_id === guid);
 
-	if (worldRp.length !== 0) {
-		const worldRpJson = parse(fs.readFileSync(worldRp[0], "utf-8")) as Array<any>;
-		const rpVersionArray = worldRpJson.find((p) => p.pack_id === rpGuid).version as number[];
-		rpVersionArray[0] = nextVer[0];
-		rpVersionArray[1] = nextVer[1];
-		rpVersionArray[2] = nextVer[2];
-		fs.writeFileSync(worldRp[0], JSON.stringify(worldRpJson, null, "\t"));
-	}
+			if (index === -1) {
+				console.warn(`\tPack '${guid}' not found in '${file}', skipping.`);
+				continue;
+			}
 
+			worldFile.set([index, "version"], [...nextVer]);
+			worldFiles.push(worldFile);
+		}
+	}
 	console.info(`\tUpdated world packs...`);
 
-	// Write
-	fs.writeFileSync(bpManifest[0], JSON.stringify(bpManifestJson, null, "\t"));
-	fs.writeFileSync(rpManifest[0], JSON.stringify(rpManifestJson, null, "\t"));
+	// Write everything last so a failure above doesn't leave a partial update
+	bp.save();
+	rp.save();
+	worldFiles.forEach((f) => f.save());
 
 	console.info(`Bumped version to ${nextVer.join(".")}`);
 }
