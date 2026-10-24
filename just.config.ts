@@ -132,8 +132,8 @@ task("createMcworldFile", mcworldTask(mcworldTaskOptions));
 task("mcworld", series("clean-local", "build", "createMcworldFile"));
 
 // Creates an mcworld based from a testing world
-task("createMcworldFile", mcworldTask(mcworldTestTaskOptions));
-task("mcworld-test", series("clean-local", "build", "createMcworldFile"));
+task("createMcworldTestFile", mcworldTask(mcworldTestTaskOptions));
+task("mcworld-test", series("clean-local", "build", "createMcworldTestFile"));
 
 // Creates a marketplace bundle zip file
 task("marketplaceBundle", mpBundleTask(marketplaceBundleTaskOptions));
