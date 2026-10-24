@@ -19,10 +19,8 @@ export async function generateBlockSoundIds() {
 			const sound = definition?.sound;
 			if (!sound) continue;
 
-			const blockName = extractNameFromIdentifier(identifier);
-
-			if (blockSounds[blockName]) {
-				throw new Error(`Duplicate generated block sound name '${blockName}'.`);
+			if (blockSounds[identifier]) {
+				throw new Error(`Duplicate block sound definition for '${identifier}'.`);
 			}
 
 			blockSounds[identifier] = sound;
@@ -30,7 +28,7 @@ export async function generateBlockSoundIds() {
 	}
 
 	const mapEntries = Object.entries(blockSounds)
-		.sort(([a], [b]) => a[0].localeCompare(b[0]))
+		.sort(([a], [b]) => a.localeCompare(b))
 		.map(([identifier, sound]) => `\t["${identifier}", "${sound}"],`)
 		.join("\n");
 
@@ -47,17 +45,4 @@ ${mapEntries}
 	fs.writeFileSync(outputPath, output);
 
 	console.log(`Generated ${outputPath}`);
-}
-
-function extractNameFromIdentifier(identifier: string) {
-	const name = identifier.split(":")[1] ?? identifier;
-	return toPascalCase(name);
-}
-
-function toPascalCase(str: string) {
-	return str
-		.split(/[_\-]/g)
-		.filter(Boolean)
-		.map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-		.join("");
 }

@@ -7,7 +7,7 @@ import path from "path";
 
 /**
  * Code generation script.
- * Reads all behavior pack entities and generates an id map for ease of reference in scripting.
+ * Reads all behavior pack entity type families and generates a family map for ease of reference in scripting.
  */
 export async function generateTypeFamilies() {
 	const matches = fg.sync("behavior_packs/*/entities/**/*.json");
@@ -33,13 +33,14 @@ export async function generateTypeFamilies() {
 		for (const family of families) {
 			entityFamilies[identifier][family] = family;
 
-			const existing = familySuperset.get(family);
+			const name = toPascalCase(family);
+			const existing = familySuperset.get(name);
 			if (existing && existing !== family) {
-				console.warn(`Duplicate generated family name '${family}'.\n` + `  ${existing}\n` + `  ${family}`);
+				console.warn(`Duplicate generated family name '${name}'.\n` + `  ${existing}\n` + `  ${family}`);
 				continue;
 			}
 
-			familySuperset.set(toPascalCase(family), family);
+			familySuperset.set(name, family);
 		}
 	}
 
