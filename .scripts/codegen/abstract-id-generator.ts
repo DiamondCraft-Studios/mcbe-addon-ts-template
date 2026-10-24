@@ -23,7 +23,7 @@ export function createIdGenerator(options: GeneratorOptions) {
 		const matches = fg.sync(options.glob);
 
 		if (matches.length === 0) {
-			throw new Error(`No files found for glob: ${options.glob}`);
+			console.warn(`No files found for glob: ${options.glob}, generating empty output.`);
 		}
 
 		const allEntries: string[] = [];

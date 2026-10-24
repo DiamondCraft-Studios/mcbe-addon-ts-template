@@ -22,6 +22,7 @@ import { bumpEngineVersion } from "./.scripts/bump-engine-version";
 import fg from "fast-glob";
 import fs from "fs";
 import { generateBlockIds } from "./.scripts/codegen/blocks";
+import { generateBlockSoundIds } from "./.scripts/codegen/block-sounds";
 import { generateBlockStateIds } from "./.scripts/codegen/block-states";
 import { generateEntityEventIds } from "./.scripts/codegen/entity-events";
 import { generateEntityIds } from "./.scripts/codegen/entities";
@@ -29,6 +30,7 @@ import { generateEntityPropertyIds } from "./.scripts/codegen/entity-properties"
 import { generateItemIds } from "./.scripts/codegen/items";
 import { generateParticleIds } from "./.scripts/codegen/particles";
 import { generateSoundIds } from "./.scripts/codegen/sounds";
+import { generateTypeFamilies } from "./.scripts/codegen/type-families";
 import { parse } from "jsonc-parser";
 import path from "path";
 
@@ -409,6 +411,7 @@ function codegenIdsTask() {
 
 		const generators = {
 			["blocks"]: generateBlockIds,
+			["block-sounds"]: generateBlockSoundIds,
 			["block-states"]: generateBlockStateIds,
 			["entities"]: generateEntityIds,
 			["entity-events"]: generateEntityEventIds,
@@ -416,10 +419,12 @@ function codegenIdsTask() {
 			["items"]: generateItemIds,
 			["particles"]: generateParticleIds,
 			["sounds"]: generateSoundIds,
+			["type-families"]: generateTypeFamilies,
 		};
 
 		if (!arg) {
 			await generators["blocks"]();
+			await generators["block-sounds"]();
 			await generators["block-states"]();
 			await generators["entities"]();
 			await generators["entity-events"]();
@@ -427,6 +432,7 @@ function codegenIdsTask() {
 			await generators["items"]();
 			await generators["particles"]();
 			await generators["sounds"]();
+			await generators["type-families"]();
 		} else {
 			const generator = generators[arg as keyof typeof generators];
 
