@@ -31,6 +31,7 @@ import { generateItemIds } from "./.scripts/codegen/items";
 import { generateParticleIds } from "./.scripts/codegen/particles";
 import { generateSoundIds } from "./.scripts/codegen/sounds";
 import { generateTypeFamilies } from "./.scripts/codegen/type-families";
+import { generateManifestUuids } from "./.scripts/generate-uuids";
 import { parse } from "jsonc-parser";
 import path from "path";
 
@@ -184,6 +185,7 @@ task(
 task("codegen-ids", codegenIdsTask());
 task("bump-addon-version", bumpAddOnVersionTask());
 task("bump-engine-version", bumpEngineVersionTask());
+task("generate-uuids", generateUuidsTask());
 task("clean-all", cleanAllTask());
 
 function mcworldTask(options: McworldTaskParameters) {
@@ -452,6 +454,18 @@ function bumpAddOnVersionTask() {
 		const args = process.argv;
 		const arg = args[3]?.replace(/^--/, "");
 		bumpAddOnVersion(arg);
+	};
+}
+
+function generateUuidsTask() {
+	return async (context: any) => {
+		const arg = process.argv[3]?.replace(/^--/, "");
+
+		if (arg && arg !== "force") {
+			throw new Error(`Unknown argument: ${arg}. Use --force to regenerate existing uuids.`);
+		}
+
+		generateManifestUuids(arg === "force");
 	};
 }
 
