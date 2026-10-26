@@ -36,8 +36,10 @@ export async function generateTypeFamilies() {
 			const name = toPascalCase(family);
 			const existing = familySuperset.get(name);
 			if (existing && existing !== family) {
-				console.warn(`Duplicate generated family name '${name}'.\n` + `  ${existing}\n` + `  ${family}`);
-				continue;
+				throw new Error(
+					`Type families '${existing}' and '${family}' both generate the name '${name}'. ` +
+						`Rename one (vanilla families are lowercase with underscores).`
+				);
 			}
 
 			familySuperset.set(name, family);
