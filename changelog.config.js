@@ -2,12 +2,16 @@ module.exports = {
 	parserOpts: {
 		headerPattern: /^(\w+)(?:\(([^)]+)\))?:\s(.+)$/,
 		headerCorrespondence: ["type", "scope", "subject"],
-		headerPartial: `# v{{version}}\n`,
 	},
 
 	writerOpts: {
 		transform: (commit) => {
 			const headerMap = {
+				feat: "✨ Features",
+				fix: "🐛 Fixes",
+				refactor: "♻️ Refactors",
+				docs: "📝 Documentation",
+				chore: "🧹 Chores",
 				build: "🏗 Builds",
 				dev: "💻 Development",
 				model: "🧱 Models",
