@@ -8,6 +8,8 @@
 		"@diamondcraft/be-ts-utils": "github:DiamondCraft-Studios/mcbe-ts-utils",
 		"@minecraft/core-build-tasks": "^5.2.0",
 		"@types/adm-zip": "^0.5.7",
+		"@typescript-eslint/eslint-plugin": "8.59.0",
+		"@typescript-eslint/parser": "8.59.0",
 		"adm-zip": "^0.5.16",
 		"conventional-changelog": "^7.2.0",
 		"conventional-changelog-cli": "^5.0.0",
