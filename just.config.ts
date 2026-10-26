@@ -35,10 +35,12 @@ import { parse } from "jsonc-parser";
 import path from "path";
 
 // Setup env variables
-if (process.env.CI) {
-	setupEnvironment(path.resolve(__dirname, ".env.ci"));
-} else {
-	setupEnvironment(path.resolve(__dirname, ".env"));
+setupEnvironment(path.resolve(__dirname, ".env"));
+
+// CI-specific overrides
+const ciEnv = path.resolve(__dirname, ".env.ci");
+if (process.env.CI && fs.existsSync(ciEnv)) {
+	setupEnvironment(ciEnv);
 }
 
 // Machine-specific overrides
