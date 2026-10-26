@@ -67,9 +67,14 @@ export function bumpAddOnVersion(version: string | undefined) {
 	}
 	console.info(`\tUpdated world packs...`);
 
+	// Keep package.json in step with the manifests
+	const pkg = new JsonFile("package.json");
+	pkg.set(["version"], nextVer.join("."));
+
 	// Write everything last so a failure above doesn't leave a partial update
 	bp.save();
 	rp.save();
+	pkg.save();
 	worldFiles.forEach((f) => f.save());
 
 	console.info(`Bumped version to ${nextVer.join(".")}`);
