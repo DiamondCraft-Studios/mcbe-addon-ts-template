@@ -1,0 +1,11 @@
+{
+	"$comment": "This project's folders for tools/worktree.mjs and tools/deps.mjs. Paths are from the repo root; * stands for one folder name. optional: big folders few tasks need, left out of new worktrees; check that no script or build reads them.",
+	"install": ["."],
+	"optional": [],
+	"rebuildable": [
+		"node_modules",
+		"dist/debug",
+		"dist/scripts",
+		"lib"
+	]
+}
