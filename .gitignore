@@ -359,3 +359,10 @@ MigrationBackup/
 # Ionide (cross platform F# VS Code tools) working folder
 .ionide/
 behavior_packs/*/scripts/main.js
+
+# Written by tools/deps.mjs while it installs packages
+.deps-install.lock
+
+# Git worktrees of coding agents
+.claude/worktrees/
+.kangentic/worktrees/
